@@ -2,40 +2,33 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Commands
+Flake-based NixOS + Home Manager config. Current host: `atlantis` (desktop, NVIDIA, Hyprland + DankMaterialShell, user `kida`). A work laptop (NixOS, different username) is planned to share some modules.
 
-```bash
-just rebuild      # sudo nixos-rebuild switch --flake .#atlantis  (build + activate)
-just test         # build + activate without setting as default boot entry
-just build        # build only, don't activate
-just update       # nix flake update (updates flake.lock)
-just gc           # garbage-collect old generations (system + user)
-just fmt          # nix fmt (format all .nix files)
-just repl         # nix repl with flake loaded
-just generations  # list system generations
-```
+## Commands (justfile)
 
-Roll back: reboot and select a previous generation at the systemd-boot menu, or:
+- `just build` — build without activating (no sudo). Use this to verify a change evaluates and builds.
+- `just test` — activate without making it the boot default (sudo).
+- `just rebuild` — `nixos-rebuild switch --flake .` (sudo); the host is picked by hostname.
+- `just update` — `nix flake update`.
+- `just repl` — nix repl with the flake loaded.
+- `just bt` — reconnect Bose 700 headphones if A2DP audio is stuck after a rebuild.
 
-```bash
-sudo nixos-rebuild switch --flake .#atlantis --rollback
-```
+There are no tests or linter. `just fmt` runs `nix fmt`, but the flake defines no `formatter` output, so it will fail.
 
-## Architecture
+Flakes only see git-tracked files: a new `.nix` file must be `git add`ed before `just build` can find it.
 
-This is a flake-based NixOS + Hyprland config targeting a single host (`atlantis`). Inputs are pinned to `nixpkgs 25.11` and `home-manager release-25.11`.
+## Layout
 
-**Two configuration layers:**
+- `flake.nix` — `mkHost hostname username` builds a host from `hosts/<hostname>/configuration.nix` with Home Manager as a NixOS module. `inputs` and `username` are passed to both NixOS and HM modules via `specialArgs`/`extraSpecialArgs`.
+- `hosts/<name>/` — everything specific to one machine: `configuration.nix` (identity, user, bootloader, and the explicit list of modules it uses), `hardware-configuration.nix`, `home.nix` (personal HM config: misc packages, shell aliases, git identity), and hardware quirks (e.g. `usb-wakeup.nix`, greeter monitor layout).
+- `modules/{desktop,hardware,services,apps,ai}/` — feature modules, grouped by what they are, not by system vs. user level.
+- `assets/` — not referenced by Nix, but used at runtime: DMS's wallpaper path (`~/.local/state/dms/session.json`) points at `assets/totoro.jpg`. Don't move or delete it.
 
-- `modules/nixos/` — system-level (runs as root). Imported by `hosts/atlantis/configuration.nix`. Contains: `hyprland.nix` (greetd/tuigreet, PAM, portals, fonts), `audio.nix` (pipewire), and other system-level modules.
-- `home/` — user-level via home-manager. Imported as `users.trey` in `flake.nix`. Contains per-app config files; `default.nix` is the entry point that imports them all and declares user packages.
+## Module conventions
 
-**Theming:** Uses the [catppuccin/nix](https://github.com/catppuccin/nix) flake. Global flavor/accent are set in `home/default.nix` under `catppuccin = { flavor = "mocha"; accent = "mauve"; }`. Per-app catppuccin modules are enabled individually (not globally, to avoid referencing programs absent in home-manager 25.11). Only the catppuccin sub-modules we use are imported — see `flake.nix` for the filtered list. To add catppuccin theming for a new app, add its module to the list in `flake.nix` and enable it in `home/default.nix`.
-
-**Adding/removing apps:** Drop a file in `home/`, add/remove its import in `home/default.nix`. No other changes needed.
-
-## Notes
-
-- `hardware-configuration.nix` is machine-generated and gitignored-in-spirit — replace it after a fresh install with `sudo cp /etc/nixos/hardware-configuration.nix hosts/atlantis/`.
-- `hyprshutdown` is commented out in `home/default.nix` — not yet in nixpkgs 25.11; uncomment after 26.05 or add an overlay.
-- Colors come from the catppuccin/nix module. Waybar CSS uses `@define-color` variables (e.g., `@base`, `@mauve`). Hyprland/hyprlock use `$mauve`, `$base`, etc. from the catppuccin Lua/conf sources. Darkman scripts use the palette JSON via `config.catppuccin.sources.palette`.
+- Nothing is shared by default: there are no aggregator `default.nix` files and no enable options. A host uses a module only by listing it in its `imports`. New modules must be added to a host's imports list.
+- Every module is a NixOS module. User-level config goes inside `home-manager.users.${username} = { pkgs, ... }: { ... };` in the same file, so one feature (e.g. `modules/desktop/dms.nix`) holds both its system and user parts. Never hardcode the username in `modules/`.
+- Nix installs packages; it does not own user-facing preferences. DMS owns theming (Hyprland config via `dms setup`, GTK/Qt theme, icons, cursor, light/dark; settings in `~/.config/dms`). App preferences (ghostty, VSCodium, Zed) live in the apps' own mutable config files, not in HM `settings`/`userSettings`. Apps consume DMS/matugen-generated themes.
+- Stable channel is `nixos-26.05`. Unstable packages are pulled inline via `inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.<pkg>`; third-party flake packages via `inputs.<name>.packages.${pkgs.stdenv.hostPlatform.system}.<pkg>`.
+- Workarounds for broken packages use `symlinkJoin` + `makeWrapper` wrappers rather than `overrideAttrs`, to avoid rebuilds (see modrinth-app in `hosts/atlantis/home.nix`, the Hyprland session wrapper in `modules/desktop/dms.nix`).
+- Claude Code itself is configured in `modules/ai/claude-code.nix`, which generates `~/.claude/CLAUDE.md` and skills. Edit that file instead of the generated files under `~/.claude`. `~/.claude/settings.json` is not managed by Nix; it is a normal mutable file.
