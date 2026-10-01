@@ -42,6 +42,7 @@ in
       brightnessctl
       playerctl
       pavucontrol      # GUI volume mixer
+      xorg.xhost       # authorize root for sudo GUI apps (rpi-imager)
 
       # --- File manager + CLI utilities ---
       fastfetch
@@ -70,6 +71,9 @@ in
       ungoogled-chromium
       mixxx
       rpi-imager
+      docker
+      postgresql
+      railway
     ]
     ++ lib.optionals isHyprland [
       hyprshot

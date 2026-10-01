@@ -65,6 +65,8 @@ in
         "wl-paste --watch cliphist store"
         "lxqt-policykit-agent"
         "blueman-applet"
+        # Allow root (sudo GUI apps like rpi-imager) to connect to the X display
+        "xhost +SI:localuser:root"
         # hyprpaper 0.8.x drops the wallpaper on its first monitor enumeration
         # ("no target") — re-apply once it's up so the wallpaper actually shows.
         ''bash -c 'until hyprctl hyprpaper wallpaper ",${wallpaper}"; do sleep 1; done' ''
