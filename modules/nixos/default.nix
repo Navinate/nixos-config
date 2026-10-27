@@ -10,5 +10,7 @@
     ./obs.nix
     ./thunar.nix
     ./nix-ld.nix
+    ./tailscale.nix
+    ./rex.nix
   ];
 }
