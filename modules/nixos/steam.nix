@@ -8,7 +8,7 @@
   };
   programs.gamescope = {
     enable = true;
-    capSysNice = true;
+    capSysNice = false;
   };
   hardware.steam-hardware.enable = true;
 }

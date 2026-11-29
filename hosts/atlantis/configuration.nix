@@ -7,14 +7,12 @@
 
   # Bootloader (UEFI)
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 3;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Identity
   networking.hostName = "atlantis";
   networking.networkmanager.enable = true;
-
-  # Change to "hyprland" to restore the existing dwindle session.
-  my.desktop.compositor = "hyprland";
 
   # Locale
   time.timeZone = "America/New_York";
@@ -41,9 +39,6 @@
     wget
     curl
     just
-
-    # lightweight polkit graphical agent
-    lxqt.lxqt-policykit
 
     ffmpeg
     darktable

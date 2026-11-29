@@ -14,11 +14,11 @@
     fontconfig
     freetype
     libGL
-    xorg.libX11
-    xorg.libXext
-    xorg.libXi
-    xorg.libXrender
-    xorg.libXtst
-    xorg.libXrandr
+    libx11
+    libxext
+    libxi
+    libxrender
+    libxtst
+    libxrandr
   ];
 }

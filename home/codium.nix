@@ -8,8 +8,6 @@
       #   nix-shell -p nix-search-cli --run 'nix-search vscode-extensions.PUBLISHER'
       # Or fetch from marketplace at activation time (slower but always current).
       extensions = with pkgs.vscode-extensions; [
-        # Themes / appearance
-        catppuccin.catppuccin-vsc
         golang.go
         dbaeumer.vscode-eslint
         esbenp.prettier-vscode
@@ -20,8 +18,9 @@
 
       userSettings = {
         "window.autoDetectColorScheme" = true;
-        "workbench.preferredDarkColorTheme" = "Catppuccin Mocha";
-        "workbench.preferredLightColorTheme" = "Catppuccin Latte";
+        # From DMS's dms-theme extension; install it with `codium --install-extension`, not Nix.
+        "workbench.preferredDarkColorTheme" = "Dynamic Base16 DankShell (Dark)";
+        "workbench.preferredLightColorTheme" = "Dynamic Base16 DankShell (Light)";
         "editor.fontFamily"    = "'FiraCode Nerd Font Retina', monospace";
         "editor.fontSize"      = 14;
         "editor.fontLigatures" = true;

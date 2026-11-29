@@ -1,48 +1,37 @@
-{ pkgs, lib, osConfig, ... }:
-let
-  isHyprland = osConfig.my.desktop.compositor == "hyprland";
-  isNiri = osConfig.my.desktop.compositor == "niri";
-in
+{ pkgs, inputs, ... }:
 {
   imports = [
+    ./dms.nix
     ./theme.nix
-    ./wayle.nix
     ./ghostty.nix
     ./codium.nix
     ./firefox.nix
-    ./zen.nix
-    ./darkman.nix
+    ./helium.nix
     ./zed.nix
     ./spotify.nix
     ./obsidian.nix
-    ./rofi.nix
     ./godot.nix
+    ./gleam.nix
+    ./velocidrone.nix
     ./ai/default.nix
-  ]
-  ++ lib.optionals isHyprland [ ./hyprland.nix ]
-  ++ lib.optionals isNiri [ ./niri.nix ];
-
-  catppuccin = {
-    enable     = true;
-    autoEnable = true;
-    flavor     = "mocha";
-    accent     = "mauve";
-  };
+  ];
 
   home.username = "kida";
   home.homeDirectory = "/home/kida";
   home.stateVersion = "25.11";
 
+  # Screenshots land here
+  systemd.user.tmpfiles.rules = [ "d %h/pictures/screenshots 0755 kida users -" ];
+
   home.packages = with pkgs;
     [
       # --- Wayland utilities ---
       wl-clipboard
-      cliphist
       grim slurp
       brightnessctl
       playerctl
       pavucontrol      # GUI volume mixer
-      xorg.xhost       # authorize root for sudo GUI apps (rpi-imager)
+      xhost # authorize root for sudo GUI apps (rpi-imager)
 
       # --- File manager + CLI utilities ---
       fastfetch
@@ -64,7 +53,7 @@ in
 
       # --- General other stuff ---
       cameractrls-gtk4
-      discord
+      vesktop # Discord client DMS can theme
       mission-center
       prismlauncher
       hey-mail
@@ -73,16 +62,12 @@ in
       rpi-imager
       docker
       postgresql
-      railway
-    ]
-    ++ lib.optionals isHyprland [
-      hyprshot
-      hyprshutdown
+      inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.railway
+
       hyprsysteminfo
       hyprcursor
-      hyprpicker
       # Workaround: Modrinth (WebKitGTK) crashes under Wayland on Hyprland via
-      # wp_linux_drm_syncobj. Disable WebKit's DMA-BUF renderer in this profile.
+      # wp_linux_drm_syncobj. Disable WebKit's DMA-BUF renderer.
       (pkgs.symlinkJoin {
         name = "modrinth-app";
         paths = [ pkgs.modrinth-app ];
@@ -93,12 +78,6 @@ in
             --set WEBKIT_DISABLE_DMABUF_RENDERER 1
         '';
       })
-    ]
-    ++ lib.optionals isNiri [
-      modrinth-app
-      swaylock
-      swaybg
-      xwayland-satellite
     ];
 
   programs.home-manager.enable = true;
@@ -116,6 +95,10 @@ in
   programs.bat.enable = true;
   programs.eza.enable = true;
   programs.fzf.enable = true;
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
 
   programs.git = {
     enable = true;

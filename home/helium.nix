@@ -19,14 +19,6 @@ in
     helium
   ];
 
-  xdg.mimeApps = {
-    enable = true;
-    defaultApplications = {
-      "text/html" = "helium.desktop";
-      "application/xhtml+xml" = "helium.desktop";
-      "application/pdf" = "helium.desktop";
-      "x-scheme-handler/http" = "helium.desktop";
-      "x-scheme-handler/https" = "helium.desktop";
-    };
-  };
+  xdg.configFile."net.imput.helium/WidevineCdm/latest-component-updated-widevine-cdm".text =
+    builtins.toJSON { Path = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm"; };
 }

@@ -4,6 +4,7 @@ let
 in {
   imports = [ inputs.spicetify-nix.homeManagerModules.spicetify ];
 
+  # Extensions only; no theme (stock Spotify colors).
   programs.spicetify = {
     enable = true;
     enabledExtensions = with spicePkgs.extensions; [
@@ -16,7 +17,5 @@ in {
       coverAmbience
       aiBandBlocker
     ];
-    theme = spicePkgs.themes.catppuccin;
-    colorScheme = "mocha";
   };
 }
