@@ -1,17 +1,7 @@
 { pkgs, ... }:
 {
-  programs = {
-    hyprland = {
-      enable = true;
-      xwayland.enable = true;
-    };
-
-    # Needed by GTK applications.
-    dconf.enable = true;
-  };
-
-  # Polkit for elevation prompts.
-  security.polkit.enable = true;
+  # Needed by GTK applications.
+  programs.dconf.enable = true;
 
   environment.sessionVariables = {
     # Hint Electron applications to use Wayland.

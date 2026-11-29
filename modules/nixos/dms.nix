@@ -1,5 +1,6 @@
 { inputs, lib, pkgs, ... }:
 let
+  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   # uwsm isn't enabled, so hide the broken "Hyprland (uwsm-managed)" session from the greeter.
   # Wrapping (not overrideAttrs) avoids recompiling Hyprland; `override` keeps the NixOS module's overrides working.
   hideUwsmSession = hyprland: pkgs.symlinkJoin {
@@ -25,10 +26,14 @@ in
     systemd.enable = true;
     # DMS 2.1 needs Go 1.27.3+, so it builds against nixpkgs-unstable; keep Qt consistent with it.
     package = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.dms-shell;
-    quickshell.package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.quickshell;
+    quickshell.package = unstable.quickshell;
   };
 
-  programs.hyprland.package = hideUwsmSession pkgs.hyprland;
+  programs.hyprland = {
+    enable = true;
+    xwayland.enable = true;
+    package = hideUwsmSession pkgs.hyprland;
+  };
 
   programs.dms-greeter = {
     enable = true;
@@ -40,6 +45,7 @@ in
       hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
     '';
     configHome = "/home/kida";
+    quickshell.package = unstable.quickshell;
   };
 
   # DMS keeps qtengine's config pointed at its generated color scheme and icon theme.

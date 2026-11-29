@@ -2,7 +2,6 @@
 {
   imports = [
     ./dms.nix
-    ./theme.nix
     ./ghostty.nix
     ./codium.nix
     ./firefox.nix
