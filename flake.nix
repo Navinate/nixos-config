@@ -25,6 +25,10 @@
       url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    dfiles = {
+      url = "github:duxlabs-dev/dux-files/stable-2.1";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     dms-greeter = {
       url = "github:duxlabs-dev/dux-greeter/v2.1.2";
       inputs.nixpkgs.follows = "nixpkgs";

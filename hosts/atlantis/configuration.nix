@@ -7,7 +7,7 @@
     ../../modules/desktop/session.nix
     ../../modules/desktop/dms.nix
     ../../modules/desktop/plymouth.nix
-    ../../modules/desktop/thunar.nix
+    ../../modules/desktop/dfiles.nix
 
     ../../modules/hardware/nvidia.nix
     ../../modules/hardware/audio.nix
