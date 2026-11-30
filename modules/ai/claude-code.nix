@@ -6,21 +6,6 @@
       home.packages = [
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
       ];
-      home.file.".claude/settings.json".text = builtins.toJSON {
-        tui = "fullscreen";
-        hooks.SessionStart = [
-          {
-            hooks = [
-              {
-                type = "command";
-                command = "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'";
-                timeout = 5;
-              }
-            ];
-          }
-        ];
-      };
-
       home.file.".claude/skills/rex/SKILL.md".text = ''
         ---
         name: rex
@@ -39,12 +24,6 @@
 
       home.file.".claude/CLAUDE.md".text = ''
         # Claude Code Rules
-
-        ## Settings Management
-
-        Claude Code settings are managed declaratively via Nix in `~/nixos-config/modules/ai/claude-code.nix`.
-        Do NOT edit `~/.claude/settings.json` directly — changes will be overwritten on rebuild.
-        To update settings, modify the Nix file and run `just rebuild`.
 
         ## 1. Think Before Coding
 
