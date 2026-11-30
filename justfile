@@ -5,15 +5,15 @@ default:
 
 # Rebuild & switch the system
 rebuild:
-    sudo nixos-rebuild switch --flake .#atlantis
+    sudo nixos-rebuild switch --flake .
 
 # Build & test without making it the default boot entry
 test:
-    sudo nixos-rebuild test --flake .#atlantis
+    sudo nixos-rebuild test --flake .
 
 # Build only, don't activate
 build:
-    nixos-rebuild build --flake .#atlantis
+    nixos-rebuild build --flake .
 
 # Update flake inputs
 update:

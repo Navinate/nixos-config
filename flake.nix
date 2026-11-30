@@ -31,24 +31,27 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }@inputs: {
-    nixosConfigurations.atlantis = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./hosts/atlantis/configuration.nix
+  outputs = { nixpkgs, home-manager, ... }@inputs:
+    let
+      mkHost = hostname: username: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs username; };
+        modules = [
+          ./hosts/${hostname}/configuration.nix
 
-        home-manager.nixosModules.home-manager
-        {
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            backupFileExtension = "backup";
-            extraSpecialArgs = { inherit inputs; };
-            users.kida.imports = [ ./home ];
-          };
-        }
-      ];
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "backup";
+              extraSpecialArgs = { inherit inputs username; };
+            };
+          }
+        ];
+      };
+    in
+    {
+      nixosConfigurations.atlantis = mkHost "atlantis" "kida";
     };
-  };
 }

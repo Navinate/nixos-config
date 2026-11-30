@@ -1,4 +1,4 @@
-{ config, pkgs, lib, username, ... }:
+{ pkgs, username, ... }:
 {
   imports = [
     ./hardware-configuration.nix
