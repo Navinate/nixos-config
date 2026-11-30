@@ -1,22 +1,5 @@
 { pkgs, inputs, ... }:
 {
-  imports = [
-    ./dms.nix
-    ./ghostty.nix
-    ./codium.nix
-    ./firefox.nix
-    ./helium.nix
-    ./zed.nix
-    ./spotify.nix
-    ./obsidian.nix
-    ./godot.nix
-    ./gleam.nix
-    ./velocidrone.nix
-    ./ai/default.nix
-  ];
-
-  home.username = "kida";
-  home.homeDirectory = "/home/kida";
   home.stateVersion = "25.11";
 
   # Screenshots land here

@@ -1,4 +1,4 @@
-{ inputs, lib, pkgs, ... }:
+{ inputs, lib, pkgs, config, username, ... }:
 let
   unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   # uwsm isn't enabled, so hide the broken "Hyprland (uwsm-managed)" session from the greeter.
@@ -38,13 +38,7 @@ in
   programs.dms-greeter = {
     enable = true;
     compositor.name = "hyprland";
-    # Mirror DP-2 onto DP-1 so the greeter isn't split across the seam.
-    compositor.customConfig = ''
-      hl.monitor({ output = "DP-1", mode = "2560x1440@164.958", position = "0x0", scale = 1 })
-      hl.monitor({ output = "DP-2", mode = "2560x1440@179.95", position = "0x0", scale = 1, mirror = "DP-1" })
-      hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
-    '';
-    configHome = "/home/kida";
+    configHome = config.users.users.${username}.home;
     quickshell.package = unstable.quickshell;
   };
 
@@ -58,4 +52,15 @@ in
     # DMS's Default Apps tab picks the terminal through xdg-terminal-exec.
     pkgs.xdg-terminal-exec
   ];
+
+  # Themes DMS can pick from; the choice itself lives in DMS settings.
+  home-manager.users.${username} =
+    { pkgs, ... }:
+    {
+      home.packages = with pkgs; [
+        adw-gtk3
+        papirus-icon-theme
+        bibata-cursors
+      ];
+    };
 }
