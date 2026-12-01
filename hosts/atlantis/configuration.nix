@@ -56,9 +56,14 @@
   boot.loader.systemd-boot.configurationLimit = 3;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # 7.2+ needed for the Steam Frame wireless dongle (rtw89_8852cu)
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.extraModprobeConfig = "options cfg80211 ieee80211_regdom=US";
+
   # Identity
   networking.hostName = "atlantis";
   networking.networkmanager.enable = true;
+  networking.networkmanager.wifi.powersave = false;
 
   # Locale
   time.timeZone = "America/New_York";
