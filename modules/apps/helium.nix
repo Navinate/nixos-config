@@ -1,21 +1,29 @@
-{ username, ... }:
+{ config, lib, username, ... }:
+let
+  # The upstream AppImage enables Vulkan/ANGLE, which cannot create a GPU
+  # surface on NVIDIA + Wayland, so the window renders nothing (invisible but
+  # still clickable). Forcing software compositing makes it visible. Only
+  # needed on NVIDIA hosts.
+  nvidia = lib.elem "nvidia" config.services.xserver.videoDrivers;
+in
 {
   home-manager.users.${username} =
     { inputs, pkgs, ... }:
     let
       heliumPkg = inputs.helium.defaultPackage.${pkgs.stdenv.hostPlatform.system};
 
-      # The upstream AppImage enables Vulkan/ANGLE, which cannot create a GPU
-      # surface on NVIDIA + Wayland, so the window renders nothing (invisible but
-      # still clickable). Forcing software compositing makes it visible.
-      helium = pkgs.symlinkJoin {
-        name = "helium-wrapped";
-        paths = [ heliumPkg ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
-        postBuild = ''
-          wrapProgram $out/bin/helium --add-flags "--disable-gpu-compositing"
-        '';
-      };
+      helium =
+        if nvidia then
+          pkgs.symlinkJoin {
+            name = "helium-wrapped";
+            paths = [ heliumPkg ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              wrapProgram $out/bin/helium --add-flags "--disable-gpu-compositing"
+            '';
+          }
+        else
+          heliumPkg;
     in
     {
       home.packages = [

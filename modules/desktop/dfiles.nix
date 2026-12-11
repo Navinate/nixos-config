@@ -4,6 +4,10 @@ let
 in
 {
   imports = [ inputs.dfiles.nixosModules.dux-files ];
+  # nixos-unstable ships its own, smaller programs.dux-files module, which
+  # clashes with the flake's (duplicate option declarations). Use the flake's.
+  # A no-op on nixos-26.05, which has no such module.
+  disabledModules = [ "programs/dux-files.nix" ];
 
   # Preferences stay GUI-managed in ~/.config/dfiles; colors follow DMS.
   programs.dux-files = {
