@@ -35,7 +35,7 @@
 
       # --- General other stuff ---
       cameractrls-gtk4
-      vesktop # Discord client DMS can theme
+      discord
       mission-center
       prismlauncher
       hey-mail
