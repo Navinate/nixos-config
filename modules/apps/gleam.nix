@@ -7,8 +7,9 @@
       # and rebar3 for building Erlang dependencies. JS target uses node/bun.
       home.packages = with pkgs; [
         gleam
-        erlang
-        rebar3
+        # Via beamPackages: top-level `erlang` is deprecated on nixos-unstable.
+        beamPackages.erlang
+        beamPackages.rebar3
       ];
 
       programs.zed-editor.extensions = [ "gleam" ];
