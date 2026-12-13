@@ -62,5 +62,7 @@ in
         papirus-icon-theme
         bibata-cursors
       ];
+      # Steam's sandboxes only find cursor themes under ~/.icons.
+      home.file.".icons".source = "${pkgs.bibata-cursors}/share/icons";
     };
 }
