@@ -45,8 +45,6 @@
       docker
       postgresql
       inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.railway
-      mullvad
-      mullvad-vpn
       hyprsysteminfo
       hyprcursor
       # Workaround: Modrinth (WebKitGTK) crashes under Wayland on Hyprland via

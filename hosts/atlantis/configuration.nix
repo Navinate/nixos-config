@@ -16,6 +16,7 @@
     ../../modules/services/tailscale.nix
     ../../modules/services/immich.nix
     ../../modules/services/rex.nix
+    ../../modules/services/mullvad.nix
 
     ../../modules/apps/steam.nix
     ../../modules/apps/obs.nix
